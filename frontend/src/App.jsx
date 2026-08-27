@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import GuardDashboard from './pages/GuardDashboard';
 import SupervisorDashboard from './pages/SupervisorDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import LiveMap from './pages/LiveMap';
 
 const HomePage = () => {
   const { user } = useAuth();
@@ -51,6 +52,15 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route
+            path="/map"
+            element={
+              <ProtectedRoute allowedRoles={['SUPERVISOR']}>
+                <LiveMap />
+              </ProtectedRoute>
+            }
+          />
           
           <Route
             path="/admin"
@@ -61,7 +71,6 @@ function App() {
             }
           />
           
-
           
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

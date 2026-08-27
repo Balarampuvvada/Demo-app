@@ -1,4 +1,5 @@
 const prisma = require('../config/db');
+const { getIO } = require('../socket');
 
 const isMissingCoordinate = (value) => value === undefined || value === null || value === '';
 
@@ -50,6 +51,14 @@ const startShift = async (req, res) => {
       }
     });
 
+    // Emit socket event for started shift
+    try {
+      const io = getIO();
+      io.emit('shift_started', shift);
+    } catch (e) {
+      // socket not initialized yet - ignore
+    }
+
     res.status(201).json(shift);
   } catch (error) {
     console.error('Start shift error:', error);
@@ -99,6 +108,14 @@ const endShift = async (req, res) => {
         }
       }
     });
+
+    // Emit socket event for ended shift
+    try {
+      const io = getIO();
+      io.emit('shift_ended', updatedShift);
+    } catch (e) {
+      // socket not initialized - ignore
+    }
 
     res.json(updatedShift);
   } catch (error) {
@@ -330,9 +347,19 @@ const updateLiveLocation = async (req, res) => {
         id: true,
         currentLatitude: true,
         currentLongitude: true,
-        lastLocationAt: true
+        lastLocationAt: true,
+        guard: { select: { id: true, name: true } },
+        site: true
       }
     });
+
+    // Emit location update to all listeners
+    try {
+      const io = getIO();
+      io.emit('location_update', updatedShift);
+    } catch (e) {
+      // socket not initialized - ignore
+    }
 
     res.json(updatedShift);
   } catch (error) {

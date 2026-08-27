@@ -38,12 +38,19 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const getAuthHeaders = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return {};
+    return { Authorization: `Bearer ${token}` };
+  };
+
   const value = {
     user,
     login,
     logout,
     loading,
-    isAuthenticated: !!user
+    isAuthenticated: !!user,
+    getAuthHeaders
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
